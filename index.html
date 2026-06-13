@@ -1,157 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Wish Counter</title>
+    <title>Genshin Wish Counter</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"
-        crossorigin="anonymous">
+    <!-- Bootstrap 5 CSS (Latest CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <!-- Font Awesome 6.4.0 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous">
+    <!-- Google Fonts for better aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="icon" href="favicon.ico" />
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #1a1c28 0%, #0d0e15 100%);
+            --card-bg: rgba(25, 27, 41, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            
+            --color-event: #f36cbe;
+            --color-weapon: #e8a93a;
+            --color-standard: #4ebfff;
+            
+            --font-main: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-gradient);
+            color: #f1f2f6;
+            min-height: 100vh;
+            display: flex;
+            flex-column: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .main-header {
+            margin-bottom: 2.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .main-header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            margin-bottom: 0.25rem;
+        }
+
+        .main-header p {
+            font-weight: 300;
+            color: #8f9bb3;
+            font-size: 0.95rem;
+        }
+
+        .main-header a {
+            color: #c7d2fe;
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.2s ease;
+        }
+
+        .main-header a:hover {
+            color: #818cf8;
+            text-decoration: underline;
+        }
+
+        /* Container setup for cards */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Wish Card Base Styling */
+        .wish-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem 1.75rem;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wish-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        /* Custom top highlights for themed card styles */
+        .wish-card.card-event::before { background: var(--color-event); }
+        .wish-card.card-weapon::before { background: var(--color-weapon); }
+        .wish-card.card-standard::before { background: var(--color-standard); }
+
+        .wish-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Icon Container styling */
+        .icon-container {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 15px currentColor);
+            transition: transform 0.3s ease;
+        }
+
+        .wish-card:hover .icon-container {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .card-event .icon-container { color: var(--color-event); }
+        .card-weapon .icon-container { color: var(--color-weapon); }
+        .card-standard .icon-container { color: var(--color-standard); }
+
+        .wish-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            color: #e2e8f0;
+        }
+
+        /* Number Input styling */
+        .wish-input {
+            background: rgba(10, 11, 18, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 2.25rem;
+            font-weight: 700;
+            text-align: center;
+            width: 100%;
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 1.25rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .wish-input:focus {
+            outline: none;
+            background: rgba(10, 11, 18, 0.8);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.15);
+        }
+
+        /* Button style refinements */
+        .btn-add-group {
+            width: 100%;
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-action {
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-action-primary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.1);
+            flex: 1;
+        }
+
+        .btn-action-primary:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-action-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            color: #94a3b8;
+            border-color: rgba(255, 255, 255, 0.05);
+            flex: 1;
+        }
+
+        .btn-action-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f2f6;
+        }
+
+        /* Control options row (minus and reset) */
+        .btn-control-group {
+            width: 100%;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-minus {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-minus:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .btn-reset {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.15);
+        }
+
+        .btn-reset:hover {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+    </style>
 </head>
 
-<script>
-    function getWishes() {
-        console.log("test");
-        if (localStorage) {
-            // LocalStorage is supported!
-            if (localStorage.getItem("wish1") != null && localStorage.getItem("wish1") != "NaN") {
-                document.getElementById("wish1").value = localStorage.getItem("wish1");
-            } else {
-                document.getElementById("wish1").value = 0;
-            }
+<body onload="getWishes()">
 
-            if (localStorage.getItem("wish2") != null && localStorage.getItem("wish1") != "NaN") {
-                document.getElementById("wish2").value = localStorage.getItem("wish2");
-            } else {
-                document.getElementById("wish2").value = 0;
-            }
-
-            if (localStorage.getItem("wish3") != null && localStorage.getItem("wish1") != "NaN") {
-                document.getElementById("wish3").value = localStorage.getItem("wish3");
-            } else {
-                document.getElementById("wish3").value = 0;
-            }
-
-        } else {
-            // No support. Use a fallback such as browser cookies or store on the server.
-        }
-    }
-
-
-    function addWish(type, number) {
-        if (localStorage) {
-            // LocalStorage is supported!
-            localStorage.setItem(type, (parseInt(document.getElementById(type).value) + number));
-            getWishes();
-        } else {
-            // No support. Use a fallback such as browser cookies or store on the server.
-        }
-    }
-
-    function removeWish(type, number) {
-        if (localStorage) {
-            // LocalStorage is supported!
-            if (document.getElementById(type).value > 0) {
-                localStorage.setItem(type, (parseInt(document.getElementById(type).value) - number));
-            }
-            getWishes();
-        } else {
-            // No support. Use a fallback such as browser cookies or store on the server.
-        }
-    }
-
-    function resetWish(type) {
-        if (localStorage) {
-            // LocalStorage is supported!
-            localStorage.setItem(type, 0);
-            getWishes();
-        } else {
-            // No support. Use a fallback such as browser cookies or store on the server.
-        }
-    }
-
-    function setWish(type) {
-        if (localStorage) {
-            // LocalStorage is supported!
-            localStorage.setItem(type, (parseInt(document.getElementById(type).value)));
-            getWishes();
-        } else {
-            // No support. Use a fallback such as browser cookies or store on the server.
-        }
-    }
-</script>
-
-<body class="d-flex flex-column justify-content-center align-items-center" style="height: 100vh;" data-bs-theme="dark"
-    onload="getWishes()">
-    <div>
+    <div class="main-header">
         <h1>Genshin Wish Counter</h1>
-        <p class="text-center fw-light">By <a target="_blank" href="https://naganen.com.tr">Naganen</a></p>
+        <p>By <a target="_blank" href="https://naganen.com.tr">Naganen</a></p>
     </div>
-    <div class="d-flex justify-content-center align-items-center">
-        <div class="d-flex flex-column card pt-5 pb-5 p-3 m-2">
-            <div class="text-center m-5" style="color: #F564A9;">
-                <i class="fa-solid fa-bowling-ball" style="font-size: 72px;"></i>
-                <p class="text-center m-1">Event Wish</p>
+
+    <div class="cards-container">
+        <!-- Event Wish Card -->
+        <div class="wish-card card-event">
+            <div class="icon-container">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
             </div>
-            <div class="btn-group">
-            <button onclick="addWish('wish1', 1)" class="btn btn-lg btn-outline-light mb-2 border-0 flex-fill"><i
-                    class="fa-solid fa-circle-plus"></i> x1</button>
-    <button onclick="addWish('wish1', 10)" class="btn btn-lg btn-outline-secondary mb-2 border-0"><i
-                    class="fa-solid fa-circle-plus"></i> x10</button>
-    </div>
-            <input onchange="setWish('wish1')" class="form-control-lg mb-2 text-center" id="wish1" style="font-size: 36px; width: 200px;" />
-            <div class="btn-group mb-2">
-                <button onclick="removeWish('wish1', 1)" class="btn btn-lg btn-outline-danger border-0"><i
-                        class="fa-solid fa-circle-minus"></i></button>
-                <button onclick="resetWish('wish1')" class="btn btn-lg btn-outline-warning border-0"><i
-                        class="fa-solid fa-arrow-rotate-left"></i></button>
+            <h2 class="wish-title">Event Wish</h2>
+            
+            <div class="btn-add-group">
+                <button onclick="addWish('wish1', 1)" class="btn btn-action btn-action-primary">
+                    <i class="fa-solid fa-plus me-1"></i> x1
+                </button>
+                <button onclick="addWish('wish1', 10)" class="btn btn-action btn-action-secondary">
+                    <i class="fa-solid fa-plus me-1"></i> x10
+                </button>
             </div>
-        </div>
-        
-        <div class="d-flex flex-column card pt-5 pb-5 p-3 m-2">
-            <div class="text-center text-warning m-5">
-                <i class="fa-solid fa-bowling-ball" style="font-size: 72px;"></i>
-                <p class="text-center m-1">Weapon Wish</p>
-            </div>
-    <div class="btn-group">
-            <button onclick="addWish('wish3', 1)" class="btn btn-lg btn-outline-light mb-2 border-0 flex-fill"><i
-                    class="fa-solid fa-circle-plus"></i> x1</button>
-    <button onclick="addWish('wish3', 10)" class="btn btn-lg btn-outline-secondary mb-2 border-0"><i
-                    class="fa-solid fa-circle-plus"></i> x10</button>
-    </div>
-            <input onchange="setWish('wish3')" class="form-control-lg mb-2 text-center" id="wish3" style="font-size: 36px; width: 200px;" />
-            <div class="btn-group mb-2">
-                <button onclick="removeWish('wish3', 1)" class="btn btn-lg btn-outline-danger border-0"><i
-                        class="fa-solid fa-circle-minus"></i></button>
-                <button onclick="resetWish('wish3')" class="btn btn-lg btn-outline-warning border-0"><i
-                        class="fa-solid fa-arrow-rotate-left"></i></button>
+
+            <input type="number" onchange="setWish('wish1')" class="wish-input" id="wish1" min="0" value="0" />
+
+            <div class="btn-control-group">
+                <button onclick="removeWish('wish1', 1)" class="btn btn-control btn-minus" title="Subtract 1">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button onclick="resetWish('wish1')" class="btn btn-control btn-reset" title="Reset to 0">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
             </div>
         </div>
 
-        <div class="d-flex flex-column card pt-5 pb-5 p-3 m-2">
-            <div class="text-center text-info m-5">
-                <i class="fa-solid fa-bowling-ball" style="font-size: 72px;"></i>
-                <p class="text-center m-1">Standart Wish</p>
+        <!-- Weapon Wish Card -->
+        <div class="wish-card card-weapon">
+            <div class="icon-container">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <div class="btn-group">
-            <button onclick="addWish('wish2', 1)" class="btn btn-lg btn-outline-light mb-2 border-0 flex-fill"><i
-                    class="fa-solid fa-circle-plus"></i> x1</button>
-    <button onclick="addWish('wish2', 10)" class="btn btn-lg btn-outline-secondary mb-2 border-0"><i
-                    class="fa-solid fa-circle-plus"></i> x10</button>
-    </div>
-            <input onchange="setWish('wish2')" class="form-control-lg mb-2 text-center" id="wish2" style="font-size: 36px; width: 200px;" />
-            <div class="btn-group mb-2">
-                <button onclick="removeWish('wish2', 1)" class="btn btn-lg btn-outline-danger border-0"><i
-                        class="fa-solid fa-circle-minus"></i></button>
-                <button onclick="resetWish('wish2')" class="btn btn-lg btn-outline-warning border-0"><i
-                        class="fa-solid fa-arrow-rotate-left"></i></button>
+            <h2 class="wish-title">Weapon Wish</h2>
+            
+            <div class="btn-add-group">
+                <button onclick="addWish('wish3', 1)" class="btn btn-action btn-action-primary">
+                    <i class="fa-solid fa-plus me-1"></i> x1
+                </button>
+                <button onclick="addWish('wish3', 10)" class="btn btn-action btn-action-secondary">
+                    <i class="fa-solid fa-plus me-1"></i> x10
+                </button>
+            </div>
+
+            <input type="number" onchange="setWish('wish3')" class="wish-input" id="wish3" min="0" value="0" />
+
+            <div class="btn-control-group">
+                <button onclick="removeWish('wish3', 1)" class="btn btn-control btn-minus" title="Subtract 1">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button onclick="resetWish('wish3')" class="btn btn-control btn-reset" title="Reset to 0">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Standard Wish Card -->
+        <div class="wish-card card-standard">
+            <div class="icon-container">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <h2 class="wish-title">Standard Wish</h2>
+            
+            <div class="btn-add-group">
+                <button onclick="addWish('wish2', 1)" class="btn btn-action btn-action-primary">
+                    <i class="fa-solid fa-plus me-1"></i> x1
+                </button>
+                <button onclick="addWish('wish2', 10)" class="btn btn-action btn-action-secondary">
+                    <i class="fa-solid fa-plus me-1"></i> x10
+                </button>
+            </div>
+
+            <input type="number" onchange="setWish('wish2')" class="wish-input" id="wish2" min="0" value="0" />
+
+            <div class="btn-control-group">
+                <button onclick="removeWish('wish2', 1)" class="btn btn-control btn-minus" title="Subtract 1">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button onclick="resetWish('wish2')" class="btn btn-control btn-reset" title="Reset to 0">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
             </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
-        crossorigin="anonymous"></script>
+    <!-- Bootstrap Bundle with Popper JS (Latest CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <!-- State Logic Script -->
+    <script>
+        function getWishes() {
+            if (typeof(Storage) !== "undefined") {
+                const keys = ["wish1", "wish2", "wish3"];
+                keys.forEach(key => {
+                    const savedValue = localStorage.getItem(key);
+                    const inputElement = document.getElementById(key);
+                    if (inputElement) {
+                        if (savedValue !== null && !isNaN(parseInt(savedValue))) {
+                            inputElement.value = parseInt(savedValue);
+                        } else {
+                            inputElement.value = 0;
+                        }
+                    }
+                });
+            } else {
+                console.warn("Local storage is not supported by your browser.");
+            }
+        }
+
+        function addWish(type, number) {
+            if (typeof(Storage) !== "undefined") {
+                const inputElement = document.getElementById(type);
+                if (inputElement) {
+                    const currentValue = parseInt(inputElement.value) || 0;
+                    const newValue = currentValue + number;
+                    localStorage.setItem(type, newValue);
+                    getWishes();
+                }
+            }
+        }
+
+        function removeWish(type, number) {
+            if (typeof(Storage) !== "undefined") {
+                const inputElement = document.getElementById(type);
+                if (inputElement) {
+                    const currentValue = parseInt(inputElement.value) || 0;
+                    if (currentValue > 0) {
+                        const newValue = Math.max(0, currentValue - number);
+                        localStorage.setItem(type, newValue);
+                    }
+                    getWishes();
+                }
+            }
+        }
+
+        function resetWish(type) {
+            if (typeof(Storage) !== "undefined") {
+                localStorage.setItem(type, 0);
+                getWishes();
+            }
+        }
+
+        function setWish(type) {
+            if (typeof(Storage) !== "undefined") {
+                const inputElement = document.getElementById(type);
+                if (inputElement) {
+                    const rawValue = parseInt(inputElement.value);
+                    const newValue = isNaN(rawValue) || rawValue < 0 ? 0 : rawValue;
+                    localStorage.setItem(type, newValue);
+                    getWishes();
+                }
+            }
+        }
+    </script>
 </body>
+</html>
